@@ -1,0 +1,15 @@
+name: libris_server
+description: Serves the Libris web app and proxies Project Gutenberg book files (which lack CORS headers).
+publish_to: none
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  crypto: ^3.0.8
+  http: ^1.6.0
+  mime: ^2.1.0
+  shelf: ^1.4.2
+  shelf_static: ^1.1.3
+dev_dependencies:
+  test: ^1.33.0
