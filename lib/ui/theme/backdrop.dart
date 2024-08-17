@@ -598,3 +598,282 @@ class _MotifPainter extends CustomPainter {
   }
 
   // ---- slate ------------------------------------------------------------------
+
+  void _mountains(
+    Canvas canvas,
+    Size size,
+    math.Random rnd,
+    double unit,
+    Paint fill,
+  ) {
+    // Layered ridges rising from the bottom, plus a faint far range up top.
+    for (var layer = 0; layer < 3; layer++) {
+      final baseY = size.height - layer * unit * 1.3;
+      final peak = unit * (2.6 - layer * 0.5);
+      final p = Path()..moveTo(0, size.height);
+      var x = -unit;
+      p.lineTo(x, baseY);
+      while (x < size.width + unit) {
+        final w = unit * (1.2 + rnd.nextDouble() * 1.8);
+        p.lineTo(x + w / 2, baseY - peak * (0.5 + rnd.nextDouble() * 0.5));
+        x += w;
+        p.lineTo(x, baseY - peak * rnd.nextDouble() * 0.25);
+      }
+      p
+        ..lineTo(size.width, size.height)
+        ..close();
+      canvas.drawPath(p, fill);
+    }
+    final far = Path()..moveTo(0, unit * 2.2);
+    var x = 0.0;
+    while (x < size.width) {
+      final w = unit * (1.5 + rnd.nextDouble() * 2);
+      far.lineTo(x + w / 2, unit * (0.8 + rnd.nextDouble() * 0.8));
+      x += w;
+      far.lineTo(x, unit * 2.2);
+    }
+    canvas.drawPath(
+      far,
+      Paint()
+        ..color = fill.color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+  }
+
+  // ---- sakura ------------------------------------------------------------------
+
+  void _blossom(Canvas canvas, Offset o, double r, double angle, Paint fill) {
+    canvas.save();
+    canvas.translate(o.dx, o.dy);
+    canvas.rotate(angle);
+    for (var i = 0; i < 5; i++) {
+      canvas.save();
+      canvas.rotate(i * math.pi * 2 / 5);
+      // Petal with the little notch cherry blossoms have at the tip.
+      final p = Path()
+        ..moveTo(0, 0)
+        ..cubicTo(r * 0.55, -r * 0.25, r * 0.45, -r * 0.95, r * 0.12, -r)
+        ..lineTo(0, -r * 0.86)
+        ..lineTo(-r * 0.12, -r)
+        ..cubicTo(-r * 0.45, -r * 0.95, -r * 0.55, -r * 0.25, 0, 0)
+        ..close();
+      canvas.drawPath(p, fill);
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  // ---- lavender ----------------------------------------------------------------
+
+  void _sprig(
+    Canvas canvas,
+    Offset base,
+    double length,
+    double angle,
+    Paint stroke,
+    Paint fill,
+  ) {
+    canvas.save();
+    canvas.translate(base.dx, base.dy);
+    canvas.rotate(angle);
+    canvas.drawLine(Offset.zero, Offset(0, -length), stroke);
+    // Buds clustered along the top half, smaller toward the tip.
+    for (var i = 0; i < 9; i++) {
+      final t = 0.45 + i * 0.06;
+      final y = -length * t;
+      final bud = length * 0.07 * (1.1 - (t - 0.45));
+      for (final side in [-1.0, 1.0]) {
+        canvas.save();
+        canvas.translate(side * bud * 0.45, y);
+        canvas.rotate(side * 0.5);
+        canvas.drawOval(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: bud * 0.8,
+            height: bud * 1.5,
+          ),
+          fill,
+        );
+        canvas.restore();
+      }
+    }
+    // Two thin leaves near the base.
+    for (final side in [-1.0, 1.0]) {
+      final leaf = Path()
+        ..moveTo(0, -length * 0.15)
+        ..quadraticBezierTo(
+          side * length * 0.12,
+          -length * 0.25,
+          side * length * 0.05,
+          -length * 0.42,
+        );
+      canvas.drawPath(leaf, stroke);
+    }
+    canvas.restore();
+  }
+
+  // ---- desert ------------------------------------------------------------------
+
+  void _dunes(Canvas canvas, Size size, double unit, Paint fill, Paint stroke) {
+    final layers = (size.height / (unit * 1.6)).ceil() + 1;
+    for (var l = 0; l < layers; l++) {
+      final base = l * unit * 1.6 + unit;
+      final len = unit * (4 + (l % 3));
+      final phase = l * 2.1;
+      double ridge(double x) =>
+          base +
+          math.sin(x / len * 2 * math.pi + phase) * unit * 0.35 +
+          math.sin(x / (len * 0.37) + phase) * unit * 0.08;
+      final dune = Path()..moveTo(0, ridge(0));
+      for (var x = 0.0; x <= size.width + 8; x += 8) {
+        dune.lineTo(x, ridge(x));
+      }
+      dune
+        ..lineTo(size.width, base + unit * 0.9)
+        ..lineTo(0, base + unit * 0.9)
+        ..close();
+      if (l.isEven) {
+        canvas.drawPath(dune, fill);
+      } else {
+        // Wind lines on the alternate dunes.
+        final line = Path()..moveTo(0, ridge(0) + unit * 0.2);
+        for (var x = 0.0; x <= size.width + 8; x += 8) {
+          line.lineTo(x, ridge(x) + unit * 0.2);
+        }
+        canvas.drawPath(line, stroke);
+      }
+    }
+  }
+
+  // ---- autumn ------------------------------------------------------------------
+
+  void _leaf(
+    Canvas canvas,
+    Offset o,
+    double s,
+    double angle,
+    Paint fill,
+    Paint stroke,
+  ) {
+    canvas.save();
+    canvas.translate(o.dx, o.dy);
+    canvas.rotate(angle);
+    final p = Path()
+      ..moveTo(0, -s)
+      ..cubicTo(s * 0.65, -s * 0.55, s * 0.55, s * 0.35, 0, s * 0.7)
+      ..cubicTo(-s * 0.55, s * 0.35, -s * 0.65, -s * 0.55, 0, -s)
+      ..close();
+    canvas.drawPath(p, fill);
+    // Stem and centre vein.
+    final vein = Paint()
+      ..color = fill.color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(0, s * 0.7), Offset(0, s * 1.05), vein);
+    canvas.restore();
+  }
+
+  // ---- frost -------------------------------------------------------------------
+
+  void _snowflake(
+    Canvas canvas,
+    Offset o,
+    double r,
+    double angle,
+    Paint stroke,
+  ) {
+    final p = Paint()
+      ..color = stroke.color
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.8;
+    canvas.save();
+    canvas.translate(o.dx, o.dy);
+    canvas.rotate(angle);
+    for (var i = 0; i < 6; i++) {
+      canvas.save();
+      canvas.rotate(i * math.pi / 3);
+      canvas.drawLine(Offset.zero, Offset(0, -r), p);
+      for (final t in [0.45, 0.72]) {
+        final b = r * (1 - t) * 0.6;
+        canvas.drawLine(Offset(0, -r * t), Offset(-b, -r * t - b), p);
+        canvas.drawLine(Offset(0, -r * t), Offset(b, -r * t - b), p);
+      }
+      canvas.restore();
+    }
+    canvas.restore();
+  }
+
+  // ---- coffee ------------------------------------------------------------------
+
+  void _bean(
+    Canvas canvas,
+    Offset o,
+    double r,
+    double angle,
+    Paint fill,
+    Paint stroke,
+  ) {
+    canvas.save();
+    canvas.translate(o.dx, o.dy);
+    canvas.rotate(angle);
+    final rect = Rect.fromCenter(
+      center: Offset.zero,
+      width: r * 1.4,
+      height: r * 2,
+    );
+    // Two halves with a gap down the middle, like the bean's crease.
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(-r, -r * 1.1, -r * 0.06, r * 1.1));
+    canvas.drawOval(rect, fill);
+    canvas.restore();
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(r * 0.06, -r * 1.1, r, r * 1.1));
+    canvas.drawOval(rect, fill);
+    canvas.restore();
+    canvas.restore();
+  }
+
+  // ---- sky ---------------------------------------------------------------------
+
+  void _cloud(Canvas canvas, Offset o, double s, Paint fill) {
+    final p = Path()
+      ..addOval(
+        Rect.fromCircle(
+          center: o + Offset(-s * 0.55, s * 0.1),
+          radius: s * 0.42,
+        ),
+      )
+      ..addOval(
+        Rect.fromCircle(center: o + Offset(0, -s * 0.15), radius: s * 0.58),
+      )
+      ..addOval(
+        Rect.fromCircle(
+          center: o + Offset(s * 0.6, s * 0.05),
+          radius: s * 0.45,
+        ),
+      )
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(o.dx - s * 0.95, o.dy, o.dx + s * 1.05, o.dy + s * 0.5),
+          Radius.circular(s * 0.25),
+        ),
+      );
+    // Union, so overlapping puffs don't show darker seams.
+    canvas.saveLayer(p.getBounds().inflate(2), Paint());
+    canvas.drawPath(p, Paint()..color = fill.color.withValues(alpha: 1));
+    canvas.drawRect(
+      p.getBounds().inflate(2),
+      Paint()
+        ..color = fill.color
+        ..blendMode = BlendMode.srcIn,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_MotifPainter old) =>
+      old.motif != motif || old.ink != ink || old.wash != wash;
+}
